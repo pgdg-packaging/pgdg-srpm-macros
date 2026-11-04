@@ -94,6 +94,25 @@ to the macro first. Do not call the macro as `%{?pgdg_python3_setup}`:
 without pgdg-srpm-macros, the build must fail rather than silently use the
 OS default Python.
 
+The Python version is part of the package names, so they change when a
+Fedora release moves to a new Python: `python3.14-foo` on Fedora 44 is
+`python3.15-foo` on Fedora 45. Call `%pgdg_python3_obsoletes_prev` after
+`Name:`, so that the new package replaces the old one on upgrades:
+
+```spec
+Name:		python%{python3_pkgversion}-foo
+...
+%pgdg_python3_obsoletes_prev
+```
+
+On Fedora 45 it expands to `Obsoletes: python3.14-foo`, and to nothing
+elsewhere. Names with a prefix work too (`pgdg-python3.15-foo` obsoletes
+`pgdg-python3.14-foo`). With an argument, it obsoletes the previous name
+of that package instead, for subpackages that cannot call it themselves:
+`%pgdg_python3_obsoletes_prev python%{python3_pkgversion}-foo+bar` for the
+extras subpackage of `%python_extras_subpkg`, for instance. Add the previous Python version to its table when a
+new Fedora release changes it.
+
 ## Running tests in %check
 
 The package being built is not installed into `%{pginstdir}` when `%check`

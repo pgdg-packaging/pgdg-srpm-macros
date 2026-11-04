@@ -117,6 +117,33 @@ if suse == 1500 then\
 end\
 }
 
+# The Python version is part of the package names, so it changes them when a
+# Fedora release moves to a new Python: python3.14-foo on Fedora 44 is
+# python3.15-foo on Fedora 45. Nothing replaces the old name on upgrades, and
+# its python(abi) dependency then blocks dnf system-upgrade. Specs call
+# %pgdg_python3_obsoletes_prev after Name: on the Fedora releases of the
+# table below, it obsoletes the name of the package on the previous release.
+# An argument obsoletes that name instead, for subpackages that cannot call
+# the macro themselves, such as those of %python_extras_subpkg.
+# The obsoletes is unversioned: the old name cannot be built on the new
+# release any more, and the previous release may have a higher Release than
+# this one. Add a line to the table when a Fedora release changes the
+# Python version.
+%pgdg_python3_obsoletes_prev() %{lua:\
+local fedora = tonumber(rpm.expand("0%{?fedora}"))\
+local prev = { [45] = "3.14" }\
+local old = prev[fedora]\
+if old then\
+  local name = rpm.expand("%{?1}%{!?1:%{name}}")\
+  local cur = "python" .. rpm.expand("%{python3_pkgversion}") .. "-"\
+  local s, e = string.find(name, cur, 1, true)\
+  if not s then\
+    error("pgdg_python3_obsoletes_prev: " .. name .. " does not contain " .. cur)\
+  end\
+  print("Obsoletes: " .. string.sub(name, 1, s - 1) .. "python" .. old .. "-" .. string.sub(name, e + 1))\
+end\
+}
+
 # %check helpers, see README.md. %pgdg_check_init loads the shell functions
 # from pgdg-check-functions.sh and prepares a copy of the PostgreSQL
 # installation, with the package's files on top, to run test servers from.
