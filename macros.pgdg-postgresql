@@ -98,7 +98,7 @@ if amzn == 2023 then\
   pkgversion, python = "3.13", "3.13"\
 elseif suse == 1500 then\
   pkgversion, python = "311", "3.11"\
-elseif suse == 1600 then\
+elseif suse >= 1600 and suse < 1700 then\
   pkgversion, python = "313", "3.13"\
 elseif rhel >= 8 and rhel <= 10 then\
   pkgversion, python = "3.12", "3.12"\
